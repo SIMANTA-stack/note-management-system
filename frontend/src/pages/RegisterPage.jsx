@@ -21,10 +21,12 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto my-16 bg-white p-8 rounded-xl shadow-md border">
-      <h2 className="text-2xl font-bold mb-6 text-center">Create Account</h2>
+    <div className="max-w-md mx-auto my-16 bg-white dark:bg-gray-800 p-8 rounded-xl shadow-md border dark:border-gray-700">
+      <h2 className="text-2xl font-bold mb-6 text-center text-gray-900 dark:text-white">
+        Create Account
+      </h2>
       {error && (
-        <div className="bg-red-100 text-red-700 p-2.5 rounded mb-4 text-sm">
+        <div className="bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 p-2.5 rounded mb-4 text-sm">
           {error}
         </div>
       )}
@@ -35,7 +37,7 @@ export default function RegisterPage() {
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
         />
         <input
           type="email"
@@ -43,7 +45,7 @@ export default function RegisterPage() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
         />
         <input
           type="password"
@@ -51,7 +53,7 @@ export default function RegisterPage() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
         />
         <button
           type="submit"
@@ -60,9 +62,12 @@ export default function RegisterPage() {
           Sign Up
         </button>
       </form>
-      <p className="text-center text-sm text-gray-600 mt-4">
+      <p className="text-center text-sm text-gray-600 dark:text-gray-400 mt-4">
         Already have an account?{" "}
-        <Link to="/login" className="text-indigo-600 font-semibold">
+        <Link
+          to="/login"
+          className="text-indigo-600 dark:text-indigo-400 font-semibold"
+        >
           Login
         </Link>
       </p>

@@ -1,7 +1,8 @@
-﻿import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect, useContext } from "react";
 import API from "../services/api";
 import NoteModal from "../components/NoteModal";
 import AISummaryModal from "../components/AISummaryModal";
+import { AuthContext } from "../context/AuthContext";
 import {
   Plus,
   Pin,
@@ -11,8 +12,10 @@ import {
   Search,
   FolderPlus,
 } from "lucide-react";
+import { io } from "socket.io-client";
 
 export default function DashboardPage() {
+  const { user } = useContext(AuthContext);
   const [notes, setNotes] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -21,7 +24,6 @@ export default function DashboardPage() {
   const [currentNote, setCurrentNote] = useState(null);
   const [newCatName, setNewCatName] = useState("");
 
-  // AI Modal States
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [aiData, setAiData] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -29,7 +31,31 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchNotes();
     fetchCategories();
-  }, []);
+
+    // 🔴 SOCKET.IO REAL-TIME CONNECTION
+    const socket = io("http://localhost:5000");
+
+    if (user && user._id) {
+      socket.emit("joinRoom", user._id); // Join private room
+    }
+
+    // Listen for Real-Time Updates from Backend
+    socket.on("noteCreated", (newNote) => {
+      setNotes((prev) => [newNote, ...prev]);
+    });
+
+    socket.on("noteUpdated", (updatedNote) => {
+      setNotes((prev) =>
+        prev.map((n) => (n._id === updatedNote._id ? updatedNote : n)),
+      );
+    });
+
+    socket.on("noteDeleted", (deletedId) => {
+      setNotes((prev) => prev.filter((n) => n._id !== deletedId));
+    });
+
+    return () => socket.disconnect(); // Cleanup on unmount
+  }, [user]);
 
   const fetchNotes = async () => {
     const res = await API.get("/notes");
@@ -43,30 +69,27 @@ export default function DashboardPage() {
 
   const handleAddCategory = async (e) => {
     e.preventDefault();
-    if (!newCatName) return;
-    const res = await API.post("/categories", { name: newCatName });
+    if (!newCatName.trim()) return;
+    const res = await API.post("/categories", { name: newCatName.trim() });
     setCategories([...categories, res.data]);
     setNewCatName("");
   };
 
   const handleSaveNote = async (noteData) => {
     if (currentNote) {
-      const res = await API.put(`/notes/${currentNote._id}`, noteData);
-      setNotes(notes.map((n) => (n._id === currentNote._id ? res.data : n)));
+      await API.put(`/notes/${currentNote._id}`, noteData);
     } else {
-      const res = await API.post("/notes", noteData);
-      setNotes([res.data, ...notes]);
+      await API.post("/notes", noteData);
     }
+    setIsModalOpen(false);
   };
 
   const handleDelete = async (id) => {
-    await API.delete(`/notes/${id}`);
-    setNotes(notes.filter((n) => n._id !== id));
+    if (window.confirm("Delete note?")) await API.delete(`/notes/${id}`);
   };
 
   const handleTogglePin = async (id) => {
-    const res = await API.put(`/notes/${id}/pin`);
-    setNotes(notes.map((n) => (n._id === id ? res.data : n)));
+    await API.put(`/notes/${id}/pin`);
   };
 
   const handleAISummarize = async (content) => {
@@ -75,8 +98,6 @@ export default function DashboardPage() {
     try {
       const res = await API.post("/ai/summarize", { content });
       setAiData(res.data);
-    } catch (err) {
-      alert("AI Summarization failed");
     } finally {
       setAiLoading(false);
     }
@@ -97,16 +118,16 @@ export default function DashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
-      {/* Top Search & Controls */}
-      <div className="flex flex-wrap gap-4 items-center justify-between mb-8">
-        <div className="flex items-center gap-3 bg-white border px-3 py-2 rounded-lg w-full md:w-96 shadow-sm">
+      {/* Search & Categories Bar */}
+      <div className="flex flex-wrap gap-4 items-center justify-between mb-6">
+        <div className="flex items-center gap-3 bg-white dark:bg-gray-800 border dark:border-gray-700 px-3 py-2 rounded-lg w-full md:w-96 shadow-sm">
           <Search size={18} className="text-gray-400" />
           <input
             type="text"
             placeholder="Search notes..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full outline-none text-sm bg-transparent"
+            className="w-full outline-none text-sm bg-transparent dark:text-white"
           />
         </div>
 
@@ -114,7 +135,7 @@ export default function DashboardPage() {
           <select
             value={selectedCat}
             onChange={(e) => setSelectedCat(e.target.value)}
-            className="bg-white border rounded-lg px-3 py-2 text-sm outline-none shadow-sm"
+            className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg px-3 py-2 text-sm outline-none shadow-sm dark:text-white"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -136,18 +157,20 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Category Creation Bar */}
       <form
         onSubmit={handleAddCategory}
-        className="flex gap-2 mb-8 items-center bg-indigo-50/50 p-3 rounded-lg border border-indigo-100 max-w-md"
+        className="flex gap-2 mb-8 items-center bg-indigo-50 dark:bg-gray-800 p-3 rounded-lg border border-indigo-100 dark:border-gray-700 max-w-md"
       >
-        <FolderPlus size={18} className="text-indigo-600" />
+        <FolderPlus
+          size={18}
+          className="text-indigo-600 dark:text-indigo-400"
+        />
         <input
           type="text"
-          placeholder="New Category Name"
+          placeholder="New category..."
           value={newCatName}
           onChange={(e) => setNewCatName(e.target.value)}
-          className="bg-white border rounded px-2.5 py-1 text-sm outline-none flex-grow"
+          className="bg-white dark:bg-gray-700 border dark:border-gray-600 rounded px-3 py-1 text-sm outline-none flex-grow dark:text-white"
         />
         <button
           type="submit"
@@ -157,30 +180,26 @@ export default function DashboardPage() {
         </button>
       </form>
 
-      {/* Pinned Notes Section */}
+      {/* Render Notes */}
       {pinnedNotes.length > 0 && (
         <div className="mb-10">
-          <h2 className="text-lg font-bold text-gray-700 flex items-center gap-2 mb-4">
-            <Pin size={18} className="text-indigo-600" /> Pinned Notes
+          <h2 className="text-lg font-bold text-gray-700 dark:text-gray-200 flex items-center gap-2 mb-4">
+            <Pin size={18} className="text-indigo-600 dark:text-indigo-400" />{" "}
+            Pinned Notes
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {pinnedNotes.map((note) => renderNoteCard(note))}
+            {pinnedNotes.map(renderNoteCard)}
           </div>
         </div>
       )}
 
-      {/* All Notes Section */}
       <div>
-        <h2 className="text-lg font-bold text-gray-700 mb-4">All Notes</h2>
-        {otherNotes.length === 0 && pinnedNotes.length === 0 ? (
-          <p className="text-gray-500 text-center py-12">
-            No notes found. Create your first note!
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {otherNotes.map((note) => renderNoteCard(note))}
-          </div>
-        )}
+        <h2 className="text-lg font-bold text-gray-700 dark:text-gray-200 mb-4">
+          All Notes
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {otherNotes.map(renderNoteCard)}
+        </div>
       </div>
 
       <NoteModal
@@ -190,7 +209,6 @@ export default function DashboardPage() {
         currentNote={currentNote}
         categories={categories}
       />
-
       <AISummaryModal
         isOpen={aiModalOpen}
         onClose={() => setAiModalOpen(false)}
@@ -204,21 +222,21 @@ export default function DashboardPage() {
     return (
       <div
         key={note._id}
-        className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition flex flex-col justify-between relative group"
+        className="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition flex flex-col justify-between"
       >
         <div>
           <div className="flex justify-between items-start mb-2">
-            <h3 className="font-bold text-lg text-gray-900 leading-snug">
+            <h3 className="font-bold text-lg text-gray-900 dark:text-white leading-snug">
               {note.title}
             </h3>
             <button
               onClick={() => handleTogglePin(note._id)}
-              className={`${note.isPinned ? "text-indigo-600" : "text-gray-300"} hover:text-indigo-600`}
+              className={`${note.isPinned ? "text-indigo-600" : "text-gray-300 dark:text-gray-600"} hover:text-indigo-600`}
             >
               <Pin size={18} />
             </button>
           </div>
-          <p className="text-gray-600 text-sm mb-4 whitespace-pre-wrap line-clamp-4">
+          <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 whitespace-pre-wrap line-clamp-4">
             {note.content}
           </p>
         </div>
@@ -226,24 +244,23 @@ export default function DashboardPage() {
         <div>
           <div className="flex flex-wrap gap-1.5 mb-4">
             {note.category && (
-              <span className="bg-indigo-50 text-indigo-700 text-xs px-2 py-0.5 rounded font-medium">
-                {note.category.name}
+              <span className="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs px-2.5 py-0.5 rounded-full font-semibold">
+                📁 {note.category.name}
               </span>
             )}
-            {note.tags.map((t, idx) => (
+            {note.tags?.map((t, idx) => (
               <span
                 key={idx}
-                className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded"
+                className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs px-2 py-0.5 rounded"
               >
                 #{t}
               </span>
             ))}
           </div>
-
-          <div className="flex justify-between items-center border-t pt-3 mt-auto">
+          <div className="flex justify-between items-center border-t dark:border-gray-700 pt-3 mt-auto">
             <button
               onClick={() => handleAISummarize(note.content)}
-              className="text-xs text-indigo-600 font-semibold flex items-center gap-1 hover:underline bg-indigo-50 px-2 py-1 rounded"
+              className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold flex items-center gap-1 hover:underline bg-indigo-50 dark:bg-indigo-900/30 px-2.5 py-1 rounded-md"
             >
               <Sparkles size={14} /> Summarize
             </button>
@@ -253,13 +270,13 @@ export default function DashboardPage() {
                   setCurrentNote(note);
                   setIsModalOpen(true);
                 }}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-indigo-500"
               >
                 <Edit size={16} />
               </button>
               <button
                 onClick={() => handleDelete(note._id)}
-                className="text-gray-400 hover:text-red-600"
+                className="text-gray-400 hover:text-red-500"
               >
                 <Trash2 size={16} />
               </button>

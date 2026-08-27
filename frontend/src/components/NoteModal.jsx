@@ -44,19 +44,18 @@ export default function NoteModal({
       category: category || null,
       isPinned,
     });
-    onClose();
   };
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white w-full max-w-lg rounded-xl p-6 shadow-xl relative">
+      <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-xl p-6 shadow-xl relative border dark:border-gray-700">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
         >
           <X size={20} />
         </button>
-        <h2 className="text-xl font-bold mb-4">
+        <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
           {currentNote ? "Edit Note" : "Create Note"}
         </h2>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -66,7 +65,7 @@ export default function NoteModal({
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <textarea
             placeholder="Write your note content here..."
@@ -74,13 +73,13 @@ export default function NoteModal({
             rows="5"
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            className="w-full border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+            className="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
           ></textarea>
           <div className="grid grid-cols-2 gap-4">
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+              className="border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">Select Category</option>
               {categories.map((cat) => (
@@ -94,10 +93,10 @@ export default function NoteModal({
               placeholder="Tags (comma separated)"
               value={tags}
               onChange={(e) => setTags(e.target.value)}
-              className="border rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
+              className="border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
-          <label className="flex items-center gap-2 cursor-pointer">
+          <label className="flex items-center gap-2 cursor-pointer text-gray-700 dark:text-gray-300">
             <input
               type="checkbox"
               checked={isPinned}

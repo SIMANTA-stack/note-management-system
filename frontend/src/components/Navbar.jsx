@@ -1,11 +1,25 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import { BookOpen, User, LogOut } from "lucide-react";
+import { BookOpen, User, LogOut, Sun, Moon } from "lucide-react";
 
 export default function Navbar() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+
+  // Theme State
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+
+  useEffect(() => {
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   const handleLogout = () => {
     logout();
@@ -13,21 +27,23 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center shadow-md">
+    <nav className="bg-indigo-600 dark:bg-gray-800 text-white px-6 py-4 flex justify-between items-center shadow-md transition-colors duration-300">
       <Link to="/" className="flex items-center gap-2 font-bold text-xl">
         <BookOpen size={24} /> NoteSmart
       </Link>
       <div className="flex items-center gap-4">
+        {/* Dark Mode Toggle Button */}
+        <button
+          onClick={toggleTheme}
+          className="p-2 bg-indigo-500 dark:bg-gray-700 rounded-full hover:bg-indigo-700 dark:hover:bg-gray-600 transition"
+        >
+          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+
         {user ? (
           <>
             <Link to="/dashboard" className="hover:underline font-medium">
               Dashboard
-            </Link>
-            <Link
-              to="/profile"
-              className="flex items-center gap-1 hover:underline font-medium"
-            >
-              <User size={18} /> Profile
             </Link>
             <button
               onClick={handleLogout}
@@ -37,17 +53,9 @@ export default function Navbar() {
             </button>
           </>
         ) : (
-          <>
-            <Link to="/login" className="hover:underline font-medium">
-              Login
-            </Link>
-            <Link
-              to="/register"
-              className="bg-white text-indigo-600 px-3 py-1.5 rounded font-semibold hover:bg-gray-100 transition"
-            >
-              Register
-            </Link>
-          </>
+          <Link to="/login" className="hover:underline font-medium">
+            Login
+          </Link>
         )}
       </div>
     </nav>
