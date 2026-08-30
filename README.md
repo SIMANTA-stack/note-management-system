@@ -4,6 +4,29 @@ A full-stack **MERN** application that provides a centralized platform for creat
 
 ![Tech](https://img.shields.io/badge/Stack-MERN-green) ![License](https://img.shields.io/badge/License-MIT-blue) ![Status](https://img.shields.io/badge/Status-Active-success)
 
+
+---
+
+## 📸 Screenshots
+
+### 🏠 Landing Page (Light Mode)
+![Landing Page Light](./screenshots/landing-light.png)
+
+### 🌙 Landing Page (Dark Mode)
+![Landing Page Dark](./screenshots/landing-dark.png)
+
+### 📊 Dashboard
+![Dashboard](./screenshots/dashboard.png)
+
+### 📝 Create / Edit Note
+![Create Note](./screenshots/create-note.png)
+
+### 🤖 AI Summary Modal
+![AI Summary 1](./screenshots/ai-summary1.png)
+
+### 🤖 AI Summary Modal
+![AI Summary 2](./screenshots/ai-summary2.png)
+
 ---
 
 ## 🚀 Features
