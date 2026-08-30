@@ -29,6 +29,12 @@ A full-stack **MERN** application that provides a centralized platform for creat
 
 ---
 
+## 🌐 Live Demo
+
+[![Live Demo](https://img.shields.io/badge/Live-Demo-success?style=for-the-badge)](https://note-management-system-o4k2.onrender.com/)
+
+---
+
 ## 🚀 Features
 
 - 🔐 **Secure Authentication** - User registration & login using JWT and Bcrypt password hashing.
